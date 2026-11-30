@@ -85,7 +85,7 @@ class BaseFilterResource(BaseResource):
         rank = {doc_id: index for index, doc_id in enumerate(matching_ids)}
         results.sort(key=lambda doc: rank.get(doc.get("_id"), len(rank)))
         return {
-            "results": results[skip : skip + limit],
+            "results": results[skip:] if limit == -1 else results[skip : skip + limit],
             "count": len(results),
             "skip": skip,
             "limit": limit,
