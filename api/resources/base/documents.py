@@ -15,10 +15,17 @@ from werkzeug.datastructures import Headers, ImmutableMultiDict
 from werkzeug.exceptions import (
     BadRequest,
     Forbidden,
+    HTTPException,
     MethodNotAllowed,
     NotAcceptable,
     Unauthorized,
 )
+
+
+def failure_reason(exception):
+    if isinstance(exception, HTTPException):
+        return exception.description
+    return str(exception)
 
 
 class Documents(GenericObjectV2):
@@ -176,6 +183,7 @@ class Documents(GenericObjectV2):
             case _:
                 pass
 
+        failed = {}
         if original_soft != "1":
             new_args["soft"] = "0"
             request.args = ImmutableMultiDict(new_args)
@@ -207,9 +215,12 @@ class Documents(GenericObjectV2):
                     finish_job(child_job_id, get_rabbit=get_rabbit)
                 except Exception as exception:  # ruff: ignore[BLE001]
                     fail_job(child_job_id, str(exception), get_rabbit=get_rabbit)
+                    failed[id] = failure_reason(exception)
 
             finish_job(job_id, get_rabbit=get_rabbit)
-        return self._create_response_according_accept_header({"parent_job_id": job_id})
+        return self._create_response_according_accept_header(
+            {"parent_job_id": job_id, "failed": failed}
+        )
 
     def __set_request(self, method):
         request.method = method
