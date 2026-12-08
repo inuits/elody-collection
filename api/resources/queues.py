@@ -602,7 +602,7 @@ def sync_entity_to_typesense(message):
             # instead of hot-looping on a deterministic failure.
             message.reject(requeue=False)
         else:
-            message.nack(requeue=True)
+            message.reject(requeue=True)
 
 
 @get_rabbit().queue(
@@ -651,4 +651,4 @@ def delete_entity_from_typesense(message):
         if message.redelivered:
             message.reject(requeue=False)
         else:
-            message.nack(requeue=True)
+            message.reject(requeue=True)
