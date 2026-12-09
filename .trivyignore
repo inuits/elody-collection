@@ -1,4 +1,4 @@
-# pymongo pinned to 4.10.1: newer releases drop support for the MongoDB 4.0 we still run
+# pymongo pinned to 4.10.1: newer releases drop support for the MongoDB 3.6.8 we still run
 CVE-2026-106435
 CVE-2026-96748
 CVE-2026-96749
