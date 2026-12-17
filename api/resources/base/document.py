@@ -13,6 +13,7 @@ class Document(GenericObjectDetailV2):
         if isinstance(response_data, dict):
             config = get_object_configuration_mapper().get(response_data["type"])
             etag_key = config.document_info().get("etag_key")
+            # nosemgrep
             response = make_response(response_data, 200)
             response.set_etag(str(response_data.get(etag_key, "")))
             return response

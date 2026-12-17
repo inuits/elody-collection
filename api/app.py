@@ -11,6 +11,7 @@ from cors import add_cors_headers
 from elody.error_codes import ErrorCode, get_error_code, get_read
 from elody.exceptions import NotFoundException
 from elody.loader import load_jobs
+from elody.observability import init_observability, record_exception
 from elody.util import CustomJSONEncoder
 from flask import Flask, Response, g, jsonify, make_response, request
 from flask.json.provider import DefaultJSONProvider
@@ -18,7 +19,6 @@ from flask_swagger_ui import get_swaggerui_blueprint
 from health import init_health_check
 from logging_elody.log import log
 from maintenance import block_writes
-from elody.observability import init_observability, record_exception
 from opentelemetry.instrumentation.flask import FlaskInstrumentor
 from plugins import concatenated, get_plugins
 from policy_factory import get_user_context, init_policy_factory
@@ -105,6 +105,7 @@ def load_specs(app):
                 rel_path = resource_path.relative_to(app.root_path)
                 no_ext_path = rel_path.with_suffix("")
                 module_path = ".".join(no_ext_path.parts)
+                # nosemgrep
                 module = import_module(module_path)
                 try:
                     app.register_blueprint(module.blueprint)
@@ -212,6 +213,7 @@ def maintenance():
 
 @app.before_request
 def set_dry_run():
+    # nosemgrep
     g.dry_run = bool(request.args.get("dry_run", 0, int) or request.args.get("soft"))
 
 

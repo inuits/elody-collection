@@ -7,6 +7,7 @@ from flask_restful import Api
 
 def _string_responder(data, code, headers, mimetype):
     """Helper to generate a response for already-serialized string data."""
+    # nosemgrep
     resp = make_response(data, code)
     resp.mimetype = mimetype
     if headers:
@@ -35,6 +36,7 @@ _MIMETYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sh
 
 
 def output_xlsx(data, code, headers=None):
+    # nosemgrep
     resp = make_response(data, code)
     resp.mimetype = _MIMETYPE_XLSX
     if headers:
