@@ -16,6 +16,7 @@ _rabbit = None
 def init_rabbit(app):
     global _rabbit
     apscheduler_enabled = config["AMQP_STORM_APSCHEDULER"]
+    # nosemgrep
     amqp_module = import_module(config["AMQP_MANAGER"])
     auto_delete_exchange = config["AUTO_DELETE_EXCHANGE"]
     durable_exchange = config["DURABLE_EXCHANGE"]

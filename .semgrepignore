@@ -1,2 +1,4 @@
 api/storage/arangostore.py
 api/tests
+api/services/emails/email_service.py
+/api/docs

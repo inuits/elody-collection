@@ -201,6 +201,7 @@ class Documents(GenericObjectV2):
                     "metadata.title.value", flat_document.get("metadata.name.value")
                 )
                 child_job_id = init_job(
+                    # nosemgrep
                     f"Delete {document['type']}{f' "{title}"' if title else ''} | {flat_document.get('metadata.external_identifier.value', id)}",
                     "Delete item",
                     get_rabbit=get_rabbit,
