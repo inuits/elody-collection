@@ -19,6 +19,7 @@
       "groupName": "Inuits"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Flask and Web Server packages",
       "matchPackageNames": [
         "werkzeug",
@@ -32,23 +33,27 @@
       "groupName": "Flask ecosystem"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group RabbitMQ and AMQP packages",
       "matchPackageNames": ["pamqp", "pika", "apscheduler", "cloudevents"],
       "matchPackagePatterns": ["^amqpstorm-", "^rabbitmq-"],
       "groupName": "RabbitMQ ecosystem"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Observability, Metrics, and Logging",
       "matchPackageNames": ["sentry-sdk"],
       "matchPackagePatterns": ["^opentelemetry-", "^prometheus"],
       "groupName": "Observability ecosystem"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Databases and Search",
       "matchPackageNames": ["pymongo", "python-arango", "typesense"],
       "groupName": "Database ecosystem"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group HTTP Request packages",
       "matchPackageNames": [
         "requests",
@@ -64,6 +69,7 @@
       "groupName": "HTTP & Requests"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Auth & Security packages",
       "matchPackageNames": [
         "authlib",
@@ -77,11 +83,13 @@
       "groupName": "Auth & Security"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Date, Time",
       "matchPackageNames": ["python-dateutil", "pytz", "aniso8601", "rfc3339", "tzlocal"],
       "groupName": "Date & Time"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Validation, Schemas, Parsing",
       "matchPackageNames": [
         "jsonschema",
@@ -94,6 +102,7 @@
       "groupName": "Validation, Schemas & Parsing"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Utility & Core tooling",
       "matchPackageNames": [
         "attrs",
@@ -107,6 +116,7 @@
       "groupName": "Group Utility & Core tooling"
     },
     {
+      "minimumReleaseAge": "7 days",
       "description": "Group Testing packages",
       "matchPackageNames": [
         "coverage",
