@@ -5,3 +5,22 @@ include:
       # Literal on purpose: the sbom:attestation job defines its own IMAGE_NAME
       # variable, so passing ${IMAGE_NAME} makes it reference itself.
       image_name: dams-collection
+
+# --------------------------------------------------------------
+# SBOM jobs from the build component follow the build job: not in MR pipelines
+# --------------------------------------------------------------
+"generate:image":
+  rules: &not_in_merge_requests
+    - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
+
+"scan:image":
+  rules: *not_in_merge_requests
+
+"sbom:enrich":
+  rules: *not_in_merge_requests
+
+"sbom:attestation":
+  rules: *not_in_merge_requests
+
+"sbom:upload":
+  rules: *not_in_merge_requests
