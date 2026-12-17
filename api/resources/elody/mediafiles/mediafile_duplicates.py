@@ -142,7 +142,9 @@ class ElodyMediafileDuplicates(BaseResource):
         parents = {}
         for document_type in parent_document_types:
             collection = (
-                get_object_configuration_mapper().get(document_type).crud()["collection"]
+                get_object_configuration_mapper()
+                .get(document_type)
+                .crud()["collection"]
             )
             results = (
                 FilterManager()

@@ -1,6 +1,7 @@
 from time import monotonic
 
 from config_access import config
+from configuration import get_object_configuration_mapper
 from filters_v2.helpers.base_helper import (
     get_distinct_by_keys,
     get_facets,
@@ -44,6 +45,20 @@ DISTINCT_TYPES_TTL_SECONDS = 300
 # count), so 1000 keeps ~50 pages of 20 reachable while staying ~1ms; users after
 # something deeper are expected to narrow the filter. Set 0 to never cap.
 LISTING_COUNT_CAP = int(config["LISTING_COUNT_CAP"])
+
+
+def get_collation():
+    object_configuration = get_object_configuration_mapper().get(
+        BaseMatchers.type or BaseMatchers.collection
+    )
+    return object_configuration.crud().get("collation")
+
+
+def get_aggregate_options(allow_disk_use):
+    options = {"allowDiskUse": allow_disk_use}
+    if collation := get_collation():
+        options["collation"] = collation
+    return options
 
 
 def get_type_only_filter_values(match: list, group: list):
@@ -191,7 +206,7 @@ class MongoFilters:
                 "base.MongoFilters.__execute_aggregation_query.aggregate"
             ) as aggregation_span:
                 cursor = self.storage.db[BaseMatchers.collection].aggregate(
-                    pipeline, allowDiskUse=self.storage.allow_disk_use
+                    pipeline, **get_aggregate_options(self.storage.allow_disk_use)
                 )
                 if return_cursor:
                     return cursor
@@ -300,7 +315,7 @@ class MongoFilters:
         cap_stage = [{"$limit": LISTING_COUNT_CAP + 1}] if cap_active else []
         count = self.storage.db[collection].aggregate(
             [*match, *group, *cap_stage, {"$count": "count"}],
-            allowDiskUse=self.storage.allow_disk_use,
+            **get_aggregate_options(self.storage.allow_disk_use),
         )
         return next(count, {"count": len(output["results"])})["count"]
 
