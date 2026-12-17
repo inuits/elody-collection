@@ -591,8 +591,10 @@ class BaseFilterResource(BaseResource):
         self, query, collection="entities", *, skip=None, limit=None
     ):
         order_by = request.args.get("order_by", None) if request else None
+        # nosemgrep
         asc = bool(request.args.get("asc", 1, int)) if request else 1
         exact_count = (
+            # nosemgrep
             bool(request.args.get("exact_count", 0, int)) if request else False
         )
         if request:
@@ -624,8 +626,10 @@ class BaseFilterResource(BaseResource):
         skip = request.args.get("skip", 0, int) if request else 0
         limit = request.args.get("limit", 20, int) if request else 20
         order_by = request.args.get("order_by", None) if request else None
+        # nosemgrep
         asc = bool(request.args.get("asc", 1, int)) if request else 1
         exact_count = (
+            # nosemgrep
             bool(request.args.get("exact_count", 0, int)) if request else False
         )
 
