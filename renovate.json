@@ -8,12 +8,14 @@
       "enabled": true
     },
     {
+      "minimumReleaseAge": false,
       "description": "Disable specific packages (amqpstorm-flask needs to pass correct type to timestamp)",
       "matchManagers": ["pip_requirements", "pep621"],
       "matchPackageNames": ["AMQPStorm"],
       "enabled": false
     },
     {
+      "minimumReleaseAge": false,
       "description": "Group First party packages",
       "matchPackageNames": ["elody", "inuits-policy-based-auth", "inuits-python-logging-loki"],
       "groupName": "Inuits"
