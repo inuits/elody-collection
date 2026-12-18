@@ -73,6 +73,7 @@ class BaseMatchers(ABC, metaclass=ThreadSafeMeta):
         is_datetime_value: bool = False,
         aggregation: str = "",
         inner_exact_matches: dict = {},
+        match_not: bool = False,
     ) -> dict:
         pass
 

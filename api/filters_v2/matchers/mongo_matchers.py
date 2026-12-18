@@ -13,8 +13,11 @@ class MongoMatchers(BaseMatchers):
         is_datetime_value=False,
         aggregation="",
         inner_exact_matches={},
+        match_not=False,
     ):
-        if isinstance(value, list):
+        if match_not:
+            value = {"$nin": value} if isinstance(value, list) else {"$ne": value}
+        elif isinstance(value, list):
             value = {"$in": value}
         elif is_datetime_value:
             value = self.__get_datetime_query_value(value)

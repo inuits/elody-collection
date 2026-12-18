@@ -472,6 +472,7 @@ def search_all_ids(
     no_typo_fields=None,
     drop_tokens_threshold=None,
     max_candidates=None,
+    max_ids=None,
 ):
     """Fetch all matching IDs from Typesense by paginating through results."""
     client = get_typesense_client()
@@ -517,6 +518,8 @@ def search_all_ids(
             result = client.collections[collection].documents.search(search_params)
             if total is None:
                 total = result["found"]
+                if max_ids is not None and total > max_ids:
+                    return {"ids": [], "count": total, "highlights": {}}
 
             if group_by and "grouped_hits" in result:
                 ids, skipped = _ids_from_grouped_hits(result, seen_labels)
@@ -561,6 +564,7 @@ def search_all_ids(
                     no_typo_fields=no_typo_fields,
                     drop_tokens_threshold=drop_tokens_threshold,
                     max_candidates=max_candidates,
+                    max_ids=max_ids,
                 )
         log.warning(f"Typesense search_all_ids failed, falling back to MongoDB: {e}")
         return None

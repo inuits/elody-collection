@@ -34,6 +34,7 @@ class ExactMatcher(BaseMatcher):
                 kwargs.get("is_datetime_value", False),
                 kwargs.get("aggregation", ""),
                 kwargs.get("inner_exact_matches", {}),
+                match_not=bool(kwargs.get("match_not", False)),
             )
 
 

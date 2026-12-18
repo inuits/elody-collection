@@ -397,6 +397,20 @@ class TestSearchAllIds:
         assert result["count"] == 300
         assert len(result["ids"]) == 300
 
+    def test_stops_after_the_first_page_when_found_exceeds_max_ids(self):
+        mock_client = MagicMock()
+        mock_search = mock_client.collections.__getitem__.return_value.documents.search
+        mock_search.side_effect = [
+            _make_search_result([f"id{i}" for i in range(250)], 900),
+            _make_search_result([f"id{250 + i}" for i in range(250)], 900),
+        ]
+
+        with patch.object(tc, "get_typesense_client", return_value=mock_client):
+            result = search_all_ids("entities", "de", "name", max_ids=500)
+
+        assert mock_search.call_count == 1
+        assert result["count"] == 900
+
     def test_stops_when_all_fetched(self):
         mock_client = MagicMock()
         mock_search = mock_client.collections.__getitem__.return_value.documents.search

@@ -42,7 +42,7 @@ class BaseFilterResource(BaseResource):
         for f in query:
             is_text_search = (
                 not f.get("match_exact")
-                and not f.get("match_not")
+                and (not f.get("match_not") or self._is_contains_lookup(f))
                 and not f.get("regex")
                 and f.get("value")
                 and isinstance(f.get("value"), str)
@@ -120,6 +120,8 @@ class BaseFilterResource(BaseResource):
         if not search_value or not isinstance(search_value, str):
             return None
 
+        raw_keys = filter_obj.get("key", "")
+        raw_keys = raw_keys if isinstance(raw_keys, list) else [raw_keys]
         # Determine local_field from lookup or by inferring from key pattern
         key = filter_obj.get("key", "")
         if isinstance(key, list):
@@ -135,32 +137,99 @@ class BaseFilterResource(BaseResource):
 
         ts_collection = typesense_config.get("collection", "entities")
         search_fields = typesense_config.get("search_fields", [])
-        query_by = ",".join(field.replace(".", "_") for field in search_fields)
-        if not query_by:
+        lookup_fields = (
+            self._lookup_target_fields(raw_keys, lookup, search_fields)
+            if self._is_contains_lookup(filter_obj)
+            else []
+        )
+        if lookup_fields:
+            max_ids = typesense_config.get("lookup_max_ids", 5000)
+            ts_result = typesense_search_all_ids(
+                ts_collection,
+                search_value,
+                ",".join(field.replace(".", "_") for field in lookup_fields),
+                filter_by=build_filter_by(filter_obj.get("lookup_types") or [], []),
+                no_typo_fields=lookup_fields,
+                drop_tokens_threshold=0,
+                max_ids=max_ids,
+            )
+            if ts_result and ts_result.get("count", 0) > max_ids:
+                abort(
+                    400,
+                    message=f"Search term '{search_value}' matches too many related entities",
+                )
+        else:
+            query_by = ",".join(field.replace(".", "_") for field in search_fields)
+            if not query_by:
+                return None
+            ts_result = typesense_search_all_ids(ts_collection, search_value, query_by)
+        if ts_result is None:
             return None
 
-        ts_result = typesense_search_all_ids(ts_collection, search_value, query_by)
-        if not ts_result or not ts_result.get("ids"):
-            return None
-
-        matched_ids = ts_result["ids"]
-        from_collection = lookup.get("from", "entities_actual")
-        storage = StorageManager().get_db_engine()
         all_identifiers = []
-        for doc in storage.db[from_collection].find(
-            {"_id": {"$in": matched_ids}}, {"identifiers": 1}
-        ):
-            all_identifiers.extend(doc.get("identifiers", [doc["_id"]]))
+        matched_ids = ts_result.get("ids") or []
+        if matched_ids:
+            from_collection = lookup.get("from", "entities_actual")
+            storage = StorageManager().get_db_engine()
+            for doc in storage.db[from_collection].find(
+                {"_id": {"$in": matched_ids}}, {"identifiers": 1}
+            ):
+                all_identifiers.extend(doc.get("identifiers", [doc["_id"]]))
 
-        if not all_identifiers:
+        if not all_identifiers and not lookup_fields:
             return None
 
-        return {
+        resolved = {
             "type": "selection",
             "key": local_field,
             "value": all_identifiers,
             "match_exact": True,
         }
+        if filter_obj.get("match_not"):
+            resolved["match_not"] = True
+        return resolved
+
+    CONTAINS_LOOKUP_FILTER_BY_MAX_CHARS = 1500
+
+    def _fits_typesense_exact_filter(self, filter_obj, resolved, typesense_config):
+        values = resolved.get("value") or []
+        return (
+            self._is_contains_lookup(filter_obj)
+            and not resolved.get("match_not")
+            and bool(values)
+            and resolved.get("key") in typesense_config.get("search_fields", [])
+            and len(",".join(map(str, values)))
+            <= self.CONTAINS_LOOKUP_FILTER_BY_MAX_CHARS
+        )
+
+    def _matches_nothing(self, filter_obj, resolved):
+        return (
+            self._is_contains_lookup(filter_obj)
+            and resolved is not None
+            and not resolved.get("match_not")
+            and not resolved.get("value")
+        )
+
+    @staticmethod
+    def _is_contains_lookup(filter_obj):
+        return bool(filter_obj.get("lookup") and filter_obj.get("lookup_types"))
+
+    @staticmethod
+    def _lookup_target_fields(keys, lookup, search_fields):
+        lookup_as = (lookup or {}).get("as")
+        if not lookup_as:
+            return []
+        fields = []
+        for key in keys:
+            bare_key = key.split("|")[-1] if isinstance(key, str) else ""
+            if not bare_key.startswith(f"{lookup_as}."):
+                return []
+            field = bare_key.removeprefix(f"{lookup_as}.")
+            if field not in search_fields:
+                return []
+            if field not in fields:
+                fields.append(field)
+        return fields
 
     def _resolve_source_relation_lookups(self, query):
         """Rewrite a relation lookup that should be evaluated against the *source*
@@ -660,7 +729,13 @@ class BaseFilterResource(BaseResource):
             )
             if is_relation_filter:
                 resolved = self._resolve_lookup_via_typesense(f, typesense_config)
-                if resolved:
+                if self._matches_nothing(f, resolved):
+                    return {"results": [], "count": 0, "skip": skip, "limit": limit}
+                if resolved and self._fits_typesense_exact_filter(
+                    f, resolved, typesense_config
+                ):
+                    exact_match_filters.append(resolved)
+                elif resolved:
                     remaining_filters.append(resolved)
                     has_resolved_lookups = True
                 else:
