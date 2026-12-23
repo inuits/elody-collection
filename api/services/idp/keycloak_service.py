@@ -114,7 +114,7 @@ class KeycloakService(BaseIdpService):
     def create_client_and_set_email(
         self,
         client_repr: KeycloakClientRepresentation,
-        partner_email: str | None,
+        partner_email: str,
         roles: list[str] | None = None,
     ) -> str:
 
@@ -135,11 +135,11 @@ class KeycloakService(BaseIdpService):
         )
         service_account_user_id = service_account_user_rep["id"]
 
-        if partner_email:
-            service_account_user_rep["email"] = partner_email
-            self._keycloak_admin.update_user(
-                service_account_user_id, service_account_user_rep
-            )
+        service_account_user_rep["email"] = partner_email
+
+        self._keycloak_admin.update_user(
+            service_account_user_id, service_account_user_rep
+        )
 
         roles_resolved = []
         if roles:

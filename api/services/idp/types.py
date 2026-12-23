@@ -1,8 +1,7 @@
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
 
 class KeycloakClientRepresentation(TypedDict):
     clientId: str
     name: str
     serviceAccountsEnabled: bool
-    protocolMappers: NotRequired[list[dict]]
