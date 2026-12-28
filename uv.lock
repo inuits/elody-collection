@@ -197,14 +197,14 @@ requires-dist = [
     { name = "decorator", specifier = "==5.3.1" },
     { name = "deprecation", specifier = "==2.1.0" },
     { name = "dnspython", specifier = "==2.9.2" },
-    { name = "elody", extras = ["loader", "observability"], specifier = "==0.0.274" },
+    { name = "elody", extras = ["loader", "observability"], specifier = "==0.0.281" },
     { name = "flask", specifier = "==3.1.3" },
     { name = "flask-restful", specifier = "==0.3.10" },
     { name = "flask-swagger-ui", specifier = "==4.11.1" },
     { name = "gunicorn", specifier = "==23.0.0" },
     { name = "idna", specifier = "==3.20" },
     { name = "importlib-metadata", specifier = "==8.9.0" },
-    { name = "inuits-policy-based-auth", specifier = "==10.3.0" },
+    { name = "inuits-policy-based-auth", specifier = "==10.6.0" },
     { name = "inuits-python-logging-loki", specifier = "==1.4.1" },
     { name = "itsdangerous", specifier = "==2.2.0" },
     { name = "jinja2", specifier = "==3.1.6" },
@@ -490,7 +490,7 @@ wheels = [
 
 [[package]]
 name = "elody"
-version = "0.0.274"
+version = "0.0.281"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -499,9 +499,9 @@ dependencies = [
     { name = "requests" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/0c/10402f3b0eb2ac4fb35ef6c92a77df66d071870682607856fa306eb0a655/elody-0.0.274.tar.gz", hash = "sha256:37f92b1903d22839411f9f93e6fec449473b5320c6c6c28ef2d1ab343dcb7f52", size = 64124, upload-time = "2026-12-08T14:02:15.857Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/c5/5e7a7f69a1f89a921212cd043de843e47c55f37aa40696f5d9a819413dad/elody-0.0.281.tar.gz", hash = "sha256:2f06c0cea72077af485e895bfbfdffcf931256265edd234c7f8976fcb95158ad", size = 69352, upload-time = "2026-12-28T10:43:05.216Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/68/19/8a410def64defec8f57e5a7dd40b5d6c933f7fd49d3650afe8c487d57ba4/elody-0.0.274-py3-none-any.whl", hash = "sha256:c8fc54fc0de83991474d69df34b38e76ef057a5da7ac4658b5852b1c4a75ad8b", size = 74090, upload-time = "2026-12-08T14:02:14.218Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/51/5e65ea92e7c7eadd9e77608bfe75800dde8547c0a345aa9cd97a1a3c9386/elody-0.0.281-py3-none-any.whl", hash = "sha256:29043738bed0251e9552da24c1cd1b01bd9e988e0584119c3eba60e940621a44", size = 76563, upload-time = "2026-12-28T10:43:03.496Z" },
 ]
 
 [package.optional-dependencies]
@@ -670,7 +670,7 @@ wheels = [
 
 [[package]]
 name = "inuits-policy-based-auth"
-version = "10.3.0"
+version = "10.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "authlib" },
@@ -678,9 +678,9 @@ dependencies = [
     { name = "requests" },
     { name = "werkzeug" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/1a/098c6eab90ca1ce4eef7a19b9499d795e980a67007828ef024c34e39f166/inuits_policy_based_auth-10.3.0.tar.gz", hash = "sha256:ce8142b74a5b08515e70b2186215e65d853923aff3e8cf1fb8e445fd0872b620", size = 44293, upload-time = "2026-11-09T14:07:11.354Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/2e/c188b26dd5c6036c99679368fd95b7226f25cbe65323ebc2df7445f583fe/inuits_policy_based_auth-10.6.0.tar.gz", hash = "sha256:2d692857fb994ad8e3e142b0be81d1f9675c3b0fea19366e351a6a6be1a1e800", size = 45612, upload-time = "2026-12-22T16:21:04.282Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/5c/e0a4f1506cedcd6d26f1458b7ffeccc29d0d9e306ff5b664f18ee4477223/inuits_policy_based_auth-10.3.0-py3-none-any.whl", hash = "sha256:039f5c62b3ac30362cfd430d31461336afa894097e57c0ca8b0919f593bc9c28", size = 55083, upload-time = "2026-11-09T14:07:09.83Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/42/2660752ac00e3a7c662b0f124d66eb04c231b7a64c56e17647bf9e0822b4/inuits_policy_based_auth-10.6.0-py3-none-any.whl", hash = "sha256:90fcf359673c1f3cb04134d0a4f315cb01067a35443978e67690eaebb4cd1131", size = 57175, upload-time = "2026-12-22T16:21:03.132Z" },
 ]
 
 [[package]]
