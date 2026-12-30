@@ -58,6 +58,8 @@ class MongoStorageManager(GenericStorageManager):
         self.db = self.client[self.mongo_db_name].with_options(
             CodecOptions(tz_aware=True, tzinfo=UTC),
         )
+        # every upload and download looks up its ticket here
+        self.db.abstracts.create_index("identifiers")
         if apply_default_entities_index:
             self.db.entities.create_index("identifiers", unique=True)
             self.db.entities.create_index("object_id", unique=True, sparse=True)
