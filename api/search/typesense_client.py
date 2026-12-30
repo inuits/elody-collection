@@ -12,6 +12,9 @@ _field_types_cache = {}
 _lock = threading.Lock()
 
 
+GET_FILTER_MAX_CHARS = 1500
+
+
 def get_typesense_client():
     global _client, _initialized
     if _initialized:
@@ -362,6 +365,19 @@ def _apply_search_options(
         search_params["max_candidates"] = max_candidates
 
 
+def _perform_search(client, collection, search_params):
+    """GET rejects queries over 4000 characters, so a long filter goes as POST."""
+    if len(search_params.get("filter_by") or "") <= GET_FILTER_MAX_CHARS:
+        return client.collections[collection].documents.search(search_params)
+    response = client.multi_search.perform(
+        {"searches": [{**search_params, "collection": collection}]}, {}
+    )
+    result = response["results"][0]
+    if result.get("error"):
+        raise RuntimeError(result["error"])
+    return result
+
+
 def search(
     collection,
     query,
@@ -415,7 +431,7 @@ def search(
             search_params["group_by"] = group_by
             search_params["group_limit"] = 1
 
-        result = client.collections[collection].documents.search(search_params)
+        result = _perform_search(client, collection, search_params)
         skipped_groups = 0
         if group_by and "grouped_hits" in result:
             ids, skipped_groups = _ids_from_grouped_hits(result)
@@ -515,7 +531,7 @@ def search_all_ids(
                 search_params["group_by"] = group_by
                 search_params["group_limit"] = 1
 
-            result = client.collections[collection].documents.search(search_params)
+            result = _perform_search(client, collection, search_params)
             if total is None:
                 total = result["found"]
                 if max_ids is not None and total > max_ids:
